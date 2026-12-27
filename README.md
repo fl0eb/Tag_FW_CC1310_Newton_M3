@@ -29,7 +29,7 @@ Release files are built transparently by GitHub Actions from the tagged source, 
 | `oepl_solum_m3_29.bin` | first flash through the serial port or with OpenOCD (complete internal flash) |
 | `oepl_solum_m3_29.elf` | first flash with TI's tools |
 | `oepl_solum_m3_29-ota.bin` | update through the access point |
-| `5B.json`, `parsers.json` | files for the access point |
+| `parsers.json` | optional file for the access point |
 | `SHA256SUMS` | checksums of the files |
 
 To check a download:
@@ -269,12 +269,10 @@ debugger does not count as a real restart, and the splash screen is skipped.
 
 ### Access point
 
-The hwType is `0x5B` (`SOLUM_M3_BWR_29_CC1310`, proposed, not yet confirmed by OpenEPaperLink). The 2.4 GHz Newton M3
-2.9" is a different model with an nRF52811 and uses `0x33`. Do not use `0x33` for this tag, because the access point
-could send it nRF52811 firmware.
-
-Copy [`ap/5B.json`](ap/5B.json) to the access point as `/tagtypes/5B.json`. Its `zlib_compression` value enables compressed
-pictures for tag firmware 1.0 (`0100`) and newer.
+The hwType is `0x33` (`SOLUM_M3_BWR_29`), which OpenEPaperLink uses for the 2.9" Newton M3 black/white/red tags, also
+for the 2.4 GHz model with an nRF52811. No files from this repository are needed for it: the standard `33.json` fits this
+tag. The access point downloads that file from the OpenEPaperLink repository when its web interface first shows such a
+tag.
 
 ## Firmware update over the air
 

@@ -44,7 +44,7 @@ static bool draw_image_once(uint32_t addr, bool two)
         }
         uint32_t a = addr + (plane ? EPD_PLANE_BYTES : 0);
 #if IMG_ROTATE_180
-        /* the AP renders 5B (rotatebuffer 3) upside down for this panel's
+        /* the AP renders 33 (rotatebuffer 3) upside down for this panel's
          * mounting: stream the rows last-to-first, each mirrored */
         for (int32_t end = EPD_PLANE_BYTES; end > 0; end -= sizeof(buf)) {
             uint32_t n = end >= (int32_t)sizeof(buf) ? sizeof(buf) : (uint32_t)end;

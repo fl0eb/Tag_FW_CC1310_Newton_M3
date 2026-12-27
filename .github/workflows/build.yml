@@ -53,7 +53,7 @@ jobs:
       - name: Collect the files
         run: |
           mkdir dist
-          cp build/oepl_solum_m3_29.bin build/oepl_solum_m3_29-ota.bin build/oepl_solum_m3_29.elf LICENSE NOTICES.md ap/parsers.json ap/5B.json dist/
+          cp build/oepl_solum_m3_29.bin build/oepl_solum_m3_29-ota.bin build/oepl_solum_m3_29.elf LICENSE NOTICES.md ap/parsers.json dist/
           cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -8,10 +8,10 @@
 
 /* tag identity */
 #ifndef HW_TYPE
-#define HW_TYPE      0x5B        /* proposed: Solum M3 2.9" BWR, CC1310 (see README) */
+#define HW_TYPE      0x33        /* SOLUM_M3_BWR_29, shared with the nRF52811 tag (see README) */
 #endif
 #ifndef FW_VERSION
-#define FW_VERSION   0x0100        /* 1.0; release tags: v1, v1.1, ... */
+#define FW_VERSION   0x0101        /* 1.1; release tags: v1, v1.1, ... */
 #endif
 /* Solum M3 specific tag commands (DATATYPE_COMMAND_DATA, dataTypeArgument). Not in the stock OEPL list, which ends
  * at CMD_SET_DEFAULT_SN 0x40; an AP needs a matching "tag_cmd" name to send them (see README). */
