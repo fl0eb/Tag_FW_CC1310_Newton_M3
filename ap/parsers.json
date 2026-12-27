@@ -1,0 +1,24 @@
+[
+  [{ "id": 92, "name": "Solum M3 exceptions", "parser": [
+      { "name": "busy_s", "type": 1, "length": 1, "mult": 0.25, "decimals": 2 },
+      { "name": "lastmin_mv", "type": 1, "length": 1, "mult": 16 },
+      { "name": "temp_c", "type": 0, "length": 1 },
+      { "name": "exc_lo", "type": 1, "length": 1 },
+      { "name": "exc_total", "type": 1, "length": 2 },
+      { "name": "refreshes", "type": 1, "length": 2 },
+      { "name": "failures", "type": 1, "length": 2 },
+      { "name": "redos", "type": 1, "length": 2 },
+      { "name": "min_mv", "type": 1, "length": 2 },
+      { "name": "fw", "type": 1, "length": 1 },
+      { "name": "boot_rc", "type": 1, "length": 1 },
+      { "name": "last_seq", "type": 1, "length": 2 },
+      { "name": "last_kind", "type": 1, "length": 1 },
+      { "name": "last_rc", "type": 1, "length": 1 },
+      { "name": "last_path", "type": 1, "length": 1 },
+      { "name": "last_minmv", "type": 1, "length": 2 },
+      { "name": "last_ms", "type": 1, "length": 2 },
+      { "name": "last_temp", "type": 0, "length": 1 },
+      { "name": "last_vbat", "type": 1, "length": 1, "mult": 16 },
+      { "name": "last_tries", "type": 1, "length": 1 }
+  ]}]
+]

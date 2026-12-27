@@ -1,0 +1,90 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  TOOLCHAIN: arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi
+  TOOLCHAIN_SHA256: 62a63b981fe391a9cbad7ef51b17e49aeaa3e7b0d029b36ca1e9c3b2a9b78823
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write        # for the build provenance of tagged builds
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - name: Check that the tag matches FW_VERSION
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(sed -n 's/^#define FW_VERSION *\(0x[0-9A-Fa-f]*\).*/\1/p' src/proto.h)
+          name="v$((version >> 8))"
+          if [ $((version & 255)) -ne 0 ]; then name="$name.$((version & 255))"; fi
+          test "$GITHUB_REF_NAME" = "$name"
+
+      - name: Arm GNU Toolchain (checksum verified)
+        run: |
+          curl -sSfL -o toolchain.tar.xz "https://developer.arm.com/-/media/Files/downloads/gnu/14.2.rel1/binrel/$TOOLCHAIN.tar.xz"
+          echo "$TOOLCHAIN_SHA256  toolchain.tar.xz" | sha256sum -c -
+          tar -xf toolchain.tar.xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/$TOOLCHAIN/bin" >> "$GITHUB_PATH"
+
+      - name: TI Core SDK (pinned commit, see Makefile)
+        run: make sdk
+
+      - name: Build
+        run: |
+          make
+          make BUILD=build/log LOG=1
+
+      - name: Collect the files
+        run: |
+          mkdir dist
+          cp build/oepl_solum_m3_29.bin build/oepl_solum_m3_29-ota.bin build/oepl_solum_m3_29.elf LICENSE NOTICES.md ap/parsers.json ap/5B.json dist/
+          cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: firmware
+          path: dist/
+
+      # GitHub offers attestations to public repositories (private ones need Enterprise Cloud)
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        if: startsWith(github.ref, 'refs/tags/v') && !github.event.repository.private
+        with:
+          subject-path: dist/*
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: firmware
+          path: dist
+
+      # a draft: test the files on a tag, then publish it by hand
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "$GITHUB_REF_NAME" --notes-file .github/release-notes.md

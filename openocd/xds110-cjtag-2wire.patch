@@ -1,0 +1,53 @@
+diff --git a/src/jtag/drivers/xds110.c b/src/jtag/drivers/xds110.c
+index d4c71ce..52fb4f1 100644
+--- a/src/jtag/drivers/xds110.c
++++ b/src/jtag/drivers/xds110.c
+@@ -729,11 +729,17 @@ static bool xds_cycle_tck(uint32_t count)
+ 				DEFAULT_TIMEOUT);
+ }
+ 
++static bool xds_cjtag_2wire; /* set by 'xds110 cjtag_2wire' */
++
+ static bool xds_goto_state(uint32_t state)
+ {
+ 	uint8_t *state_pntr = &xds110.write_payload[XDS_OUT_LEN + 0]; /* 32-bits */
+ 	uint8_t *transit_pntr = &xds110.write_payload[XDS_OUT_LEN+4]; /* 32-bits */
+ 
++	/* 5x TMS=1 (Test-Logic-Reset) drops the 2-wire cJTAG link */
++	if (state == XDS_JTAG_STATE_RESET && xds_cjtag_2wire)
++		return true;
++
+ 	xds110.write_payload[0] = XDS_GOTO_STATE;
+ 
+ 	xds110_set_u32(state_pntr, state);
+@@ -1427,7 +1433,8 @@ static int xds110_init(void)
+ 			/* Switch to SWD if needed */
+ 			success = swd_connect();
+ 		} else {
+-			success = cjtag_connect(MODE_JTAG);
++			/* connect format 8: 2-wire cJTAG, as TI's DSLite uses it */
++			success = cjtag_connect(xds_cjtag_2wire ? 8 : MODE_JTAG);
+ 		}
+ 	}
+ 
+@@ -1962,7 +1969,20 @@ COMMAND_HANDLER(xds110_handle_supply_voltage_command)
+ 	return ERROR_OK;
+ }
+ 
++COMMAND_HANDLER(xds110_handle_cjtag_2wire_command)
++{
++	xds_cjtag_2wire = true;
++	return ERROR_OK;
++}
++
+ static const struct command_registration xds110_subcommand_handlers[] = {
++	{
++		.name = "cjtag_2wire",
++		.handler = &xds110_handle_cjtag_2wire_command,
++		.mode = COMMAND_CONFIG,
++		.help = "use 2-wire cJTAG (TMS and TCK only)",
++		.usage = "",
++	},
+ 	{
+ 		.name = "info",
+ 		.handler = &xds110_handle_info_command,
