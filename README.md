@@ -3,6 +3,11 @@
 Firmware for the sub-GHz electronic shelf label EL029D3WRA, for use with an
 [OpenEPaperLink](https://github.com/OpenEPaperLink/OpenEPaperLink) access point with a sub-GHz radio.
 
+> [!WARNING]
+> This firmware is only for the sub-GHz tag with a TI CC1310, not for the 2.4 GHz Newton M3 2.9" with an nRF52811. Both
+> report hwType `0x33`, so the access point cannot tell them apart. Never upload a file from this repository to the
+> 2.4 GHz tag.
+
 ## Hardware
 
 | | |
