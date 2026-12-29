@@ -141,8 +141,7 @@ erase.
 [Restart the tag](#restart-the-tag).
 
 Tested on one tag with a Raspberry Pi 5 and the serial port of a LaunchPad; other 3.3 V USB-serial adapters should work
-the same way. The write test used an earlier form of the script, so the published `flash` command has not yet written a
-tag.
+the same way.
 
 #### Debug probe for ways 2 and 3
 
